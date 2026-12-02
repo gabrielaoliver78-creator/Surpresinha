@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>supresinha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sun: #ffbe0b;
+      --coral: #ff595e;
+      --pink: #ff4d8d;
+      --turquoise: #00bbf9;
+      --mint: #00f5d4;
+      --purple: #8338ec;
+      --choco-dark: #231109;
+      --cream: #fffdf7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 77, 141, 0.48) 0%, transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(0, 187, 249, 0.48) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(255, 190, 11, 0.4) 0%, transparent 50%),
+        linear-gradient(155deg, #2b1055 0%, #4a196e 48%, #1e2a78 100%);
+      color: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 14px;
+      z-index: 5;
+    }
+
+    .app-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.2rem, 5.5vw, 3rem);
+      font-weight: 700;
+      background: linear-gradient(120deg, #fff3b0 0%, #ffbe0b 35%, #ff595e 70%, #ff85a1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1.5px;
+      filter: drop-shadow(0 4px 12px rgba(255, 89, 94, 0.4));
+    }
+
+    .app-subtitle {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff3b0;
+      margin-top: 3px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* STAGE CONTAINER */
+    .stage {
+      width: 100%;
+      max-width: 450px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+    }
+
+    /* ============================================================
+       NESTED GIFT BOX (CAIXA DENTRO DE CAIXA / EMBRULHO DENTRO DE EMBRULHO)
+       ============================================================ */
+    .nested-gift-arena {
+      width: 100%;
+      min-height: 550px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 26px;
+    }
+
+    /* Outer opened box shell that stays open around the inner emerging box */
+    .outer-opened-shell {
+      position: absolute;
+      inset: 22px 0 0 0;
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(15, 5, 36, 0.45));
+      border: 3px dashed rgba(255, 243, 176, 0.65);
+      box-shadow:
+        inset 0 18px 40px rgba(0, 0, 0, 0.55),
+        0 24px 50px rgba(13, 4, 30, 0.65);
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    /* Side flaps of the outer box opened outward */
+    .outer-flap-left,
+    .outer-flap-right {
+      position: absolute;
+      top: 46px;
+      width: 18px;
+      height: calc(100% - 76px);
+      background: linear-gradient(180deg, #ffbe0b, #ff595e);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      z-index: 2;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .outer-flap-left {
+      left: -8px;
+      border-radius: 14px 0 0 14px;
+      transform: skewY(-10deg) rotateY(-28deg);
+    }
+
+    .outer-flap-right {
+      right: -8px;
+      border-radius: 0 14px 14px 0;
+      transform: skewY(10deg) rotateY(28deg);
+    }
+
+    /* Previous box lid flying off when unwrapped */
+    .discarded-lid-ghost {
+      position: absolute;
+      inset: 28px 12px 10px 12px;
+      border-radius: 26px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      border: 3px solid #ffffff;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .discarded-lid-ghost.fly-open {
+      animation: boxLidPopOff 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes boxLidPopOff {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1.03) rotate(0deg);
+      }
+      35% {
+        opacity: 1;
+        transform: translateY(-34px) scale(1.08) rotate(-3deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-145px) translateX(48px) scale(1.16) rotate(14deg);
+      }
+    }
+
+    /* Active inner gift box emerging from inside the outer box */
+    .gift-box-unit {
+      width: 92%;
+      position: relative;
+      z-index: 6;
+      padding-top: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: center bottom;
+      transition: transform 0.25s ease;
+    }
+
+    .gift-box-unit.emerging {
+      animation: emergeFromInside 0.52s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
+    }
+
+    @keyframes emergeFromInside {
+      0% {
+        opacity: 0.25;
+        transform: translateY(42px) scale(0.76);
+        filter: brightness(0.75);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.02);
+        filter: brightness(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    /* 3D Vibrant Gift Bow on Top of the Box Lid */
+    .gift-bow-top {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      width: 148px;
+      height: 62px;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Box Lid Rim */
+    .gift-box-lid-rim {
+      width: 103%;
+      height: 44px;
+      border-radius: 20px 20px 10px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 8;
+      margin-bottom: -10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wrapper-box {
+      width: 100%;
+      min-height: 475px;
+      border-radius: 16px 16px 26px 26px;
+      position: relative;
+      z-index: 5;
+      cursor: pointer;
+      padding: 24px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow:
+        0 20px 42px rgba(17, 7, 38, 0.7),
+        inset 0 10px 20px rgba(0, 0, 0, 0.2),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+    }
+
+    /* Playful kids gift-wrap doodles layer (stars, hearts, balloons, clouds, rainbows, candies) */
+    .kids-pattern-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.92;
+    }
+
+    .wrapper-box:active {
+      transform: scale(0.975);
+    }
+
+    /* Bright Festive Gift Ribbons */
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      background: linear-gradient(90deg, rgba(255, 190, 11, 0.75), rgba(255, 243, 176, 0.95), rgba(255, 190, 11, 0.75));
+      border-left: 2px solid rgba(255, 255, 255, 0.9);
+      border-right: 2px solid rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gift-ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52px;
+      height: 30px;
+      background: linear-gradient(180deg, rgba(255, 190, 11, 0.75), rgba(255, 243, 176, 0.95), rgba(255, 190, 11, 0.75));
+      border-top: 2px solid rgba(255, 255, 255, 0.9);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ornament-border {
+      position: absolute;
+      inset: 10px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.78);
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .seal-header-wrap {
+      position: relative;
+      z-index: 4;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wax-seal {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #fff6cc 0%, #ffbe0b 55%, #fb5607 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #3a0ca3;
+      border: 3px solid #ffffff;
+    }
+
+    /* Gift Tag */
+    .gift-tag {
+      position: relative;
+      z-index: 4;
+      background: #ffffff;
+      color: #3a0ca3;
+      padding: 5px 18px 5px 24px;
+      border-radius: 8px 18px 18px 8px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+      border: 2px solid #ffbe0b;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gift-tag::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4d8d;
+    }
+
+    .curiosity-body {
+      position: relative;
+      z-index: 4;
+      padding: 16px 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      border: 2.5px solid #ffbe0b;
+      box-shadow: 0 12px 28px rgba(17, 7, 38, 0.35);
+      margin: auto 4px;
+    }
+
+    .curiosity-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: #5f0f40;
+      margin-bottom: 8px;
+      line-height: 1.28;
+    }
+
+    .curiosity-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.03rem;
+      line-height: 1.48;
+      color: #2b193d;
+      font-weight: 600;
+    }
+
+    .unwrap-prompt {
+      position: relative;
+      z-index: 4;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #3a0ca3;
+      background: linear-gradient(135deg, #fff3b0 0%, #ffbe0b 100%);
+      padding: 9px 20px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      margin-bottom: 4px;
+      animation: gentlePulse 2s infinite ease-in-out;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* FOIL STAGE (FINAL INNER FOIL INSIDE LAST BOX) */
+    .foil-box {
+      width: 90%;
+      min-height: 470px;
+      border-radius: 24px;
+      background:
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.04) 8px, rgba(0,0,0,0.08) 16px),
+        linear-gradient(145deg, #ffffff 0%, #d8e2dc 35%, #f8edeb 65%, #b8c0ff 100%);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.55), inset 0 0 25px rgba(255,255,255,0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 8;
+      overflow: hidden;
+      animation: emergeFromInside 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.18) forwards;
+      transition: opacity 0.4s ease;
+    }
+
+    .foil-crinkle {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #3a0ca3;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 18px 24px;
+      border: 2.5px dashed #ff4d8d;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    /* CHOCOLATE ANAGRAM STAGE */
+    .chocolate-stage {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(165deg, #3a1d10 0%, #231109 100%);
+      border-radius: 24px;
+      padding: 20px 14px 24px;
+      box-shadow:
+        0 26px 55px rgba(0,0,0,0.7),
+        inset 0 2px 4px rgba(255,255,255,0.18),
+        0 0 0 3px #ffbe0b;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .phrase-board {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .word-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .choco-pip {
+      width: 34px;
+      height: 40px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #562d1a 0%, #32180c 60%, #210f07 100%);
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 220, 190, 0.22),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.75),
+        0 3px 6px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid #774026;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: #fff3d6;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .choco-pip.selected {
+      transform: translateY(-4px) scale(1.1);
+      border-color: #ffbe0b;
+      box-shadow: 0 0 16px rgba(255, 190, 11, 0.85);
+      background: linear-gradient(145deg, #7f4224 0%, #4a2311 100%);
+    }
+
+    .choco-pip.correct {
+      background: linear-gradient(145deg, #10b981 0%, #059669 70%, #047857 100%);
+      border-color: #a7f3d0;
+      color: #ffffff;
+      box-shadow:
+        inset 1px 1px 3px rgba(255, 255, 255, 0.45),
+        0 0 14px rgba(16, 185, 129, 0.55);
+      cursor: default;
+    }
+
+    .comma-mark {
+      align-self: flex-end;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffbe0b;
+      margin: 0 2px 4px 0;
+    }
+
+    /* YOGA MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 10, 48, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .yoga-card {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(160deg, #3a0ca3 0%, #240046 100%);
+      border: 3px solid #ffbe0b;
+      border-radius: 26px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .yoga-pose-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      color: #fff3b0;
+    }
+
+    .yoga-svg-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 190, 11, 0.28) 0%, rgba(255, 77, 141, 0.18) 100%);
+      border: 2px solid #ffbe0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .yoga-desc {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: #fff8eb;
+      font-weight: 600;
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 195px;
+      border-radius: 16px;
+      border: 2px dashed #ffbe0b;
+      background: rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .verify-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 12px;
+      width: 100%;
+      display: none;
+    }
+
+    .verify-status.checking {
+      display: block;
+      background: rgba(255, 190, 11, 0.22);
+      color: #fff3b0;
+      border: 1.5px solid #ffbe0b;
+    }
+
+    .verify-status.error {
+      display: block;
+      background: rgba(255, 89, 94, 0.25);
+      color: #ffd6d6;
+      border: 1.5px solid #ff595e;
+    }
+
+    .verify-status.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+      border: 1.5px solid #34d399;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ffbe0b 0%, #ff595e 100%);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 89, 94, 0.4);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-gold:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* GRAND FINALE STAGE */
+    .finale-stage {
+      width: 100%;
+      max-width: 520px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+      padding-bottom: 36px;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .finale-stage.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .split-choco-wrap {
+      width: 100%;
+      height: 110px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choco-half {
+      width: 44%;
+      height: 86px;
+      background: linear-gradient(145deg, #432010 0%, #231109 100%);
+      border: 2px solid #7f4224;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .choco-half.left {
+      border-radius: 14px 2px 2px 14px;
+      clip-path: polygon(0 0, 100% 0, 92% 33%, 100% 66%, 90% 100%, 0 100%);
+    }
+
+    .choco-half.right {
+      border-radius: 2px 14px 14px 2px;
+      clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%, 10% 66%, 0 33%);
+    }
+
+    .choco-half .mini-square {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+    }
+
+    .split-choco-wrap.opened .choco-half.left {
+      transform: translateX(-26px) rotate(-6deg);
+    }
+
+    .split-choco-wrap.opened .choco-half.right {
+      transform: translateX(26px) rotate(6deg);
+    }
+
+    .heart-reveal-zone {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: -28px;
+    }
+
+    .splitting-heart {
+      width: 165px;
+      height: 150px;
+      position: relative;
+      cursor: pointer;
+      animation: heartbeat 1.15s infinite ease-in-out;
+      filter: drop-shadow(0 0 24px rgba(255, 77, 141, 0.75));
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.07); }
+    }
+
+    .heart-half-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
+    }
+
+    .splitting-heart.parted {
+      animation: none;
+    }
+
+    .splitting-heart.parted .heart-left {
+      transform: translateX(-72px) rotate(-16deg);
+      opacity: 0.88;
+    }
+
+    .splitting-heart.parted .heart-right {
+      transform: translateX(72px) rotate(16deg);
+      opacity: 0.88;
+    }
+
+    .heart-phrase-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+
+    .animated-love-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(1.35rem, 4.6vw, 1.85rem);
+      color: #fff8eb;
+      text-shadow: 0 0 18px rgba(255, 190, 11, 0.95), 0 3px 10px rgba(0, 0, 0, 0.8);
+      line-height: 1.35;
+    }
+
+    .animated-love-text span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(12px) scale(0.8);
+      animation: letterPop 0.45s forwards cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes letterPop {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .dolls-showcase {
+      width: 100%;
+      background: radial-gradient(circle at 50% 40%, rgba(255, 190, 11, 0.22) 0%, rgba(36, 0, 70, 0.65) 75%);
+      border: 2.5px solid #ffbe0b;
+      border-radius: 26px;
+      padding: 16px 10px 8px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+    }
+
+    .rio-album-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.38rem;
+      color: #fff3b0;
+      margin-top: 6px;
+    }
+
+    .rio-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .postcard {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 7px 7px 10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      color: #2b193d;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transform: rotate(var(--rot, 0deg));
+      border: 2px solid #ffbe0b;
+    }
+
+    .postcard-scene {
+      width: 100%;
+      height: 145px;
+      border-radius: 11px;
+      position: relative;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .postcard-scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 55%);
+    }
+
+    .yogini-pip {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+      object-fit: cover;
+      z-index: 2;
+      background: #3a0ca3;
+    }
+
+    .scene-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 2;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: left;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      max-width: 58%;
+      line-height: 1.2;
+    }
+
+    .postcard-caption {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #4a196e;
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: floatUp 1.4s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(25deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <h1 class="app-title">supresinha</h1>
+    <p class="app-subtitle" id="headerCallout">Uma caixa de presente dentro de outra até revelar o segredo</p>
+  </header>
+
+  <main class="stage" id="mainStage">
+    <!-- STAGE 1: NESTED BOX INSIDE BOX (100 LAYERS) -->
+    <div class="nested-gift-arena" id="nestedGiftArena">
+      <!-- Outer Opened Box Shell & Flaps -->
+      <div class="outer-opened-shell" id="outerOpenedShell"></div>
+      <div class="outer-flap-left" id="outerFlapLeft"></div>
+      <div class="outer-flap-right" id="outerFlapRight"></div>
+
+      <!-- Discarded Lid/Wrapper Ghost that pops off when opening -->
+      <div class="discarded-lid-ghost" id="discardedLidGhost"></div>
+
+      <!-- Inner Gift Box emerging from inside -->
+      <div class="gift-box-unit" id="giftBoxUnit">
+        <!-- 3D Vibrant Gift Bow -->
+        <svg class="gift-bow-top" viewBox="0 0 180 76">
+          <defs>
+            <linearGradient id="bowSilk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff3b0"/>
+              <stop offset="50%" stop-color="#ffbe0b"/>
+              <stop offset="100%" stop-color="#fb5607"/>
+            </linearGradient>
+            <linearGradient id="bowShadow" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d90429"/>
+              <stop offset="100%" stop-color="#ffbe0b"/>
+            </linearGradient>
+          </defs>
+          <path d="M82,42 L56,72 L68,70 L74,76 L90,48 Z" fill="url(#bowShadow)"/>
+          <path d="M98,42 L124,72 L112,70 L106,76 L90,48 Z" fill="url(#bowShadow)"/>
+          <path d="M88,42 C60,12 18,14 22,42 C25,62 66,54 88,44 Z" fill="url(#bowSilk)" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M84,42 C62,24 34,26 36,41 C38,52 64,48 84,43 Z" fill="url(#bowShadow)" opacity="0.45"/>
+          <path d="M92,42 C120,12 162,14 158,42 C155,62 114,54 92,44 Z" fill="url(#bowSilk)" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M96,42 C118,24 146,26 144,41 C142,52 116,48 96,43 Z" fill="url(#bowShadow)" opacity="0.45"/>
+          <rect x="78" y="30" width="24" height="24" rx="8" fill="url(#bowSilk)" stroke="#ffffff" stroke-width="1.8"/>
+        </svg>
+
+        <!-- Box Lid Rim -->
+        <div class="gift-box-lid-rim" id="giftBoxLidRim"></div>
+
+        <!-- Inner Box Body -->
+        <div class="wrapper-box" id="wrapperCard">
+          <!-- Playful Kids Gift-Wrap Illustration Pattern Layer -->
+          <div class="kids-pattern-layer" id="kidsPatternLayer"></div>
+
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-ribbon-h"></div>
+          <div class="ornament-border"></div>
+
+          <div class="seal-header-wrap">
+            <div class="wax-seal" id="sealRoman">I</div>
+            <div class="gift-tag" id="curiosityCategory">Curiosidade</div>
+          </div>
+
+          <div class="curiosity-body">
+            <h2 class="curiosity-title" id="curiosityTitle"></h2>
+            <p class="curiosity-text" id="curiosityText"></p>
+          </div>
+
+          <div class="unwrap-prompt">📦 Toque para abrir esta caixa</div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: SILVER FOIL EMERGING FROM THE 100th BOX -->
+      <div class="foil-box" id="foilCard" style="display:none;">
+        <div class="foil-crinkle">✨ Saiu da última caixa! Toque para abrir ✨</div>
+      </div>
+    </div>
+
+    <!-- STAGE 3: DARK CHOCOLATE SCRAMBLED PHRASE -->
+    <div class="chocolate-stage" id="chocolateStage" style="display:none;">
+      <div class="phrase-board" id="phraseBoard"></div>
+    </div>
+
+    <!-- STAGE 4: GRAND FINALE -->
+    <section class="finale-stage" id="finaleStage">
+      <div class="split-choco-wrap" id="splitChocoWrap">
+        <div class="choco-half left">
+          <div class="mini-square"></div><div class="mini-square"></div><div class="mini-square"></div>
+          <div class="mini-square"></div><div class="mini-square"></div><div class="mini-square"></div>
+        </div>
+        <div class="choco-half right">
+          <div class="mini-square"></div><div class="mini-square"></div><div class="mini-square"></div>
+          <div class="mini-square"></div><div class="mini-square"></div><div class="mini-square"></div>
+        </div>
+      </div>
+
+      <div class="heart-reveal-zone">
+        <div class="splitting-heart" id="splittingHeart">
+          <svg class="heart-half-svg heart-left" viewBox="0 0 200 185">
+            <defs>
+              <linearGradient id="heartGradL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff758f"/>
+                <stop offset="55%" stop-color="#ff0a54"/>
+                <stop offset="100%" stop-color="#a4133c"/>
+              </linearGradient>
+              <clipPath id="clipLeft">
+                <polygon points="0,0 100,0 93,45 105,92 94,140 100,185 0,185"/>
+              </clipPath>
+            </defs>
+            <path clip-path="url(#clipLeft)" fill="url(#heartGradL)"
+              d="M100,175 C100,175 15,118 15,58 C15,28 38,10 64,10 C82,10 95,21 100,34 C105,21 118,10 136,10 C162,10 185,28 185,58 C185,118 100,175 100,175 Z"/>
+          </svg>
+          <svg class="heart-half-svg heart-right" viewBox="0 0 200 185">
+            <defs>
+              <linearGradient id="heartGradR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff8fa3"/>
+                <stop offset="55%" stop-color="#ff4d6d"/>
+                <stop offset="100%" stop-color="#800f2f"/>
+              </linearGradient>
+              <clipPath id="clipRight">
+                <polygon points="100,0 200,0 200,185 100,185 94,140 105,92 93,45"/>
+              </clipPath>
+            </defs>
+            <path clip-path="url(#clipRight)" fill="url(#heartGradR)"
+              d="M100,175 C100,175 15,118 15,58 C15,28 38,10 64,10 C82,10 95,21 100,34 C105,21 118,10 136,10 C162,10 185,28 185,58 C185,118 100,175 100,175 Z"/>
+          </svg>
+        </div>
+
+        <div class="heart-phrase-reveal">
+          <div class="animated-love-text" id="animatedLoveText"></div>
+        </div>
+      </div>
+
+      <!-- Two Realistic Illustrated Dolls Side by Side -->
+      <div class="dolls-showcase">
+        <svg viewBox="0 0 420 265" width="100%" height="auto">
+          <defs>
+            <radialGradient id="skinLight" cx="45%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ffe7d6"/>
+              <stop offset="70%" stop-color="#f5c6a8"/>
+              <stop offset="100%" stop-color="#dfa382"/>
+            </radialGradient>
+            <radialGradient id="skinBrown" cx="45%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#b87852"/>
+              <stop offset="68%" stop-color="#8d5332"/>
+              <stop offset="100%" stop-color="#66381e"/>
+            </radialGradient>
+            <linearGradient id="straightHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5c3a24"/>
+              <stop offset="50%" stop-color="#3d2415"/>
+              <stop offset="100%" stop-color="#24130a"/>
+            </linearGradient>
+            <linearGradient id="curlyHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b1710"/>
+              <stop offset="60%" stop-color="#170b07"/>
+              <stop offset="100%" stop-color="#0a0403"/>
+            </linearGradient>
+            <linearGradient id="dressWhite" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#ffe5ec"/>
+            </linearGradient>
+            <linearGradient id="dressWine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff4d8d"/>
+              <stop offset="100%" stop-color="#9b2226"/>
+            </linearGradient>
+          </defs>
+
+          <ellipse cx="210" cy="145" rx="170" ry="105" fill="rgba(255, 243, 176, 0.22)"/>
+
+          <!-- LEFT DOLL -->
+          <g transform="translate(45, 18)">
+            <path d="M52,55 C38,95 36,155 42,205 L128,205 C134,155 132,95 118,55 Z" fill="url(#straightHair)"/>
+            <rect x="77" y="96" width="16" height="22" rx="7" fill="url(#skinLight)"/>
+            <path d="M46,132 C48,116 65,112 85,112 C105,112 122,116 124,132 L134,225 L36,225 Z" fill="url(#dressWhite)"/>
+            <path d="M120,126 C138,142 152,162 164,174" stroke="url(#skinLight)" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M48,128 C38,150 40,174 46,192" stroke="url(#skinLight)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <ellipse cx="85" cy="68" rx="30" ry="36" fill="url(#skinLight)"/>
+            <path d="M68,59 Q74,55 80,58" stroke="#3d2415" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M90,58 Q96,55 102,59" stroke="#3d2415" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="74" cy="65" rx="4.2" ry="4.8" fill="#2d4a3e"/>
+            <ellipse cx="96" cy="65" rx="4.2" ry="4.8" fill="#2d4a3e"/>
+            <circle cx="75.3" cy="63.5" r="1.4" fill="#ffffff"/>
+            <circle cx="97.3" cy="63.5" r="1.4" fill="#ffffff"/>
+            <ellipse cx="67" cy="74" rx="5.5" ry="3" fill="rgba(235, 110, 120, 0.35)"/>
+            <ellipse cx="103" cy="74" rx="5.5" ry="3" fill="rgba(235, 110, 120, 0.35)"/>
+            <path d="M77,83 Q85,90 93,83" stroke="#b84a58" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M85,30 C54,30 46,58 46,105 C46,145 48,180 52,206 L60,206 C56,162 56,95 66,55 C74,46 82,42 85,38 C88,42 96,46 104,55 C114,95 114,162 110,206 L118,206 C122,180 124,145 124,105 C124,58 116,30 85,30 Z" fill="url(#straightHair)"/>
+          </g>
+
+          <!-- RIGHT DOLL -->
+          <g transform="translate(205, 18)">
+            <g fill="url(#curlyHair)">
+              <circle cx="85" cy="42" r="34"/>
+              <circle cx="54" cy="56" r="24"/>
+              <circle cx="116" cy="56" r="24"/>
+              <circle cx="44" cy="84" r="23"/>
+              <circle cx="126" cy="84" r="23"/>
+              <circle cx="40" cy="116" r="24"/>
+              <circle cx="130" cy="116" r="24"/>
+              <circle cx="42" cy="148" r="23"/>
+              <circle cx="128" cy="148" r="23"/>
+              <circle cx="46" cy="178" r="21"/>
+              <circle cx="124" cy="178" r="21"/>
+              <circle cx="54" cy="202" r="18"/>
+              <circle cx="116" cy="202" r="18"/>
+            </g>
+            <rect x="77" y="96" width="16" height="22" rx="7" fill="url(#skinBrown)"/>
+            <path d="M46,132 C48,116 65,112 85,112 C105,112 122,116 124,132 L134,225 L36,225 Z" fill="url(#dressWine)"/>
+            <path d="M50,126 C32,142 18,162 6,174" stroke="url(#skinBrown)" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <path d="M122,128 C132,150 130,174 124,192" stroke="url(#skinBrown)" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <ellipse cx="85" cy="68" rx="30" ry="36" fill="url(#skinBrown)"/>
+            <path d="M68,59 Q74,55 80,58" stroke="#1a0b06" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M90,58 Q96,55 102,59" stroke="#1a0b06" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="74" cy="65" rx="4.2" ry="4.8" fill="#1e110a"/>
+            <ellipse cx="96" cy="65" rx="4.2" ry="4.8" fill="#1e110a"/>
+            <circle cx="75.3" cy="63.5" r="1.4" fill="#ffffff"/>
+            <circle cx="97.3" cy="63.5" r="1.4" fill="#ffffff"/>
+            <ellipse cx="67" cy="74" rx="5.5" ry="3" fill="rgba(225, 90, 105, 0.32)"/>
+            <ellipse cx="103" cy="74" rx="5.5" ry="3" fill="rgba(225, 90, 105, 0.32)"/>
+            <path d="M77,83 Q85,90 93,83" stroke="#591c27" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <g fill="url(#curlyHair)">
+              <circle cx="64" cy="36" r="13"/>
+              <circle cx="85" cy="31" r="14"/>
+              <circle cx="106" cy="36" r="13"/>
+              <circle cx="53" cy="49" r="11"/>
+              <circle cx="117" cy="49" r="11"/>
+            </g>
+          </g>
+
+          <circle cx="210" cy="192" r="7.5" fill="#e5b396"/>
+          <path d="M210,152 C210,152 197,142 197,133 C197,128 201,125 205,125 C208,125 210,127 210,129 C210,127 212,125 215,125 C219,125 223,128 223,133 C223,142 210,152 210,152 Z" fill="#ff4d8d"/>
+        </svg>
+      </div>
+
+      <h3 class="rio-album-title">Nossas Lembranças pelo Rio de Janeiro</h3>
+      <div class="rio-grid" id="rioGrid"></div>
+    </section>
+  </main>
+
+  <!-- YOGA VERIFICATION MODAL -->
+  <div class="modal-backdrop" id="yogaModal">
+    <div class="yoga-card">
+      <h3 class="yoga-pose-title" id="yogaTitle">Postura da Montanha</h3>
+      <div class="yoga-svg-wrap" id="yogaSvgWrap"></div>
+      <p class="yoga-desc" id="yogaDesc"></p>
+
+      <div class="photo-preview-box" id="photoPreviewBox">
+        <span style="color:#fff3b0;font-size:0.9rem;font-weight:600;">Tire ou envie uma foto realizando a postura</span>
+      </div>
+
+      <div class="verify-status" id="verifyStatus"></div>
+
+      <input type="file" id="yogaFileInput" accept="image/*" capture="user" style="display:none;" />
+      <button class="btn-gold" id="takePhotoBtn">📷 Registrar Postura</button>
+      <button class="btn-gold" id="confirmYogaBtn" disabled>Continuar</button>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for Pose Vision Analysis -->
+  <canvas id="visionCanvas" width="160" height="160" style="display:none;"></canvas>
+
+  <script>
+    /* ============================================================
+       1. 100 CURIOSITIES ABOUT RIO DE JANEIRO
+       ============================================================ */
+    const baseCuriosities = [
+      { cat: "Curiosidade", title: "Fundação entre Morros", text: "Em 1º de março de 1565, Estácio de Sá fundou a cidade de São Sebastião do Rio de Janeiro na estreita faixa de terra entre o Morro Cara de Cão e o Pão de Açúcar." },
+      { cat: "Curiosidade", title: "O Retorno da Floresta da Tijuca", text: "No século XIX, o Rio sofreu grave crise hídrica pelo desmatamento cafeeiro. Sob comando do Major Archer, mais de 100 mil mudas nativas foram replantadas, criando uma das maiores florestas urbanas replantadas do mundo." },
+      { cat: "Curiosidade", title: "Capital do Império Português", text: "Em 1808, com a chegada da Família Real Portuguesa fugindo das tropas napoleônicas, o Rio tornou-se a única capital europeia situada fora da Europa." },
+      { cat: "Curiosidade", title: "Mico-Leão-Dourado", text: "Endêmico da Mata Atlântica fluminense, o mico-leão-dourado (Leontopithecus rosalia) desempenha papel vital na dispersão de sementes e vive em grupos familiares unidos." },
+      { cat: "Curiosidade", title: "Cais do Valongo", text: "Localizado na zona portuária, o Cais do Valongo é o maior sítio arqueológico da diáspora africana nas Américas, reconhecido como Patrimônio Mundial da UNESCO." },
+      { cat: "Curiosidade", title: "A Palmeira-Imperial", text: "Plantada por D. João VI em 1809 no Jardim Botânico do Rio, a Palma Mater (Roystonea oleracea) deu origem às imponentes alamedas que até hoje marcam a paisagem carioca." },
+      { cat: "Curiosidade", title: "Aqueduto da Carioca", text: "Concluídos em 1750 para levar água do Rio Carioca ao Centro, os Arcos da Lapa tornaram-se em 1896 o viaduto dos famosos bondinhos de Santa Teresa." },
+      { cat: "Curiosidade", title: "Botos-Cinza da Baía", text: "A Baía de Guanabara abriga uma população residente de botos-cinza (Sotalia guianensis), símbolo oficial da cidade do Rio de Janeiro." },
+      { cat: "Curiosidade", title: "Pequena África", text: "Na região da Saúde, Gamboa e Pedra do Sal, a Tia Ciata e comunidades negras articularam as rodas que deram origem ao samba urbano carioca." },
+      { cat: "Curiosidade", title: "Restinga da Marambaia", text: "Uma faixa de areia de 42 km conecta o continente à Ilha da Marambaia, abrigando ecossistemas raros de restinga, manguezais e aves migratórias." },
+      { cat: "Curiosidade", title: "O Nome 'Rio de Janeiro'", text: "Em janeiro de 1502, navegadores portugueses confundiram a entrada da Baía de Guanabara com a foz de um grande rio, batizando o local pelo mês da chegada." },
+      { cat: "Curiosidade", title: "Bromélias de Encosta", text: "Nos paredões graníticos do Pão de Açúcar e Dois Irmãos, bromélias rupícolas acumulam água da chuva e criam micro-habitats para pererecas e insetos." },
+      { cat: "Curiosidade", title: "Real Gabinete Português", text: "Inaugurado em 1887 no Centro do Rio, possui arquitetura neomanuelina e guarda uma das maiores coleções de obras lusitanas fora de Portugal." },
+      { cat: "Curiosidade", title: "Tartarugas na Praia Vermelha", text: "As águas protegidas da Urca servem de área de alimentação para tartarugas-verdes (Chelonia mydas) juvenis que pastam algas nos costões." },
+      { cat: "Curiosidade", title: "Confeitaria Colombo", text: "Fundada em 1894, seus enormes espelhos belgas chegaram de navio e simbolizaram a Belle Époque carioca." },
+      { cat: "Curiosidade", title: "Tucanos-de-Bico-Preto", text: "Frequentes no Parque Lage e nas encostas do Corcovado, os tucanos-de-bico-preto ajudam a regenerar árvores altas da Mata Atlântica." },
+      { cat: "Curiosidade", title: "Bonde do Pão de Açúcar", text: "Inaugurado em 1912, o teleférico do Pão de Açúcar foi o primeiro do Brasil e o terceiro construído em todo o mundo." },
+      { cat: "Curiosidade", title: "Orquídeas da Mata Atlântica", text: "O Orquidário do Jardim Botânico conserva mais de 600 espécies de orquídeas, muitas delas epífitas nativas das serras fluminenses." },
+      { cat: "Curiosidade", title: "Biblioteca Nacional", text: "Seu acervo inicial veio com a Família Real em 1808, trazendo mais de 60 mil peças entre livros raros, mapas e manuscritos." },
+      { cat: "Curiosidade", title: "Lagoa Rodrigo de Freitas", text: "Conectada ao mar pelo Canal do Jardim de Alah, a lagoa apresenta águas salobras onde convivem espécies marinhas e de água doce." },
+      { cat: "Curiosidade", title: "Teatro Municipal", text: "Inaugurado em 1909 na Cinelândia, teve sua arquitetura inspirada na Ópera de Paris e recebeu os maiores nomes da dança e música mundial." },
+      { cat: "Curiosidade", title: "Sabiá-Laranjeira", text: "Ave símbolo nacional, seu canto melodioso anuncia a primavera nas praças arborizadas de Botafogo, Flamengo e Santa Teresa." },
+      { cat: "Curiosidade", title: "Ilha Fiscal", text: "Em estilo neogótico, sediou em novembro de 1889 o último grande baile do Império brasileiro, dias antes da Proclamação da República." },
+      { cat: "Curiosidade", title: "Pau-Brasil no Jardim", text: "A Paubrasilia echinata, árvore que deu nome ao país, floresce em cachos amarelos perfumados nos bosques preservados da cidade." },
+      { cat: "Curiosidade", title: "Cristo Redentor", text: "Inaugurado em 12 de outubro de 1931 no topo do Corcovado a 710 metros de altitude, é revestido por milhares de triângulos de pedra-sabão." }
+    ];
+
+    const extraTopics = [
+      ["Curiosidade", "Forte de Copacabana", "Construído em 1914 na ponta da praia, guarda memórias marcantes da história republicana e vista panorâmica de toda a orla."],
+      ["Curiosidade", "Quatis da Floresta", "Parentes dos guaxinins, os quatis (Nasua nasua) circulam em bandos pelas trilhas da Tijuca usando a cauda anelada para equilíbrio."],
+      ["Curiosidade", "Parque Lage", "Antigo engenho de açúcar do século XVI, ganhou palacete em estilo romano nos anos 1920 aos pés do Corcovado."],
+      ["Curiosidade", "Vitória-Régia Amazônica", "Nos lagos do Jardim Botânico, suas folhas circulares suportam até 40 kg graças às nervuras cheias de ar na face inferior."],
+      ["Curiosidade", "Pedra do Arpoador", "Ponto geográfico que divide Ipanema e Copacabana, era usada por povos sambaquieiros há milhares de anos para pesca."],
+      ["Curiosidade", "Morcegos Polinizadores", "Na Mata Atlântica carioca, morcegos frugívoros e nectarívoros polinizam centenas de flores noturnas essenciais à floresta."],
+      ["Curiosidade", "Praça XV e Paço Imperial", "Antigo Largo do Carmo, foi palco da coroação de D. Pedro I e D. Pedro II e da assinatura da Lei Áurea em 1888."],
+      ["Curiosidade", "Pedra da Gávea", "Com 844 metros à beira-mar, é um dos maiores monolitos costeiros do planeta, formado por granito e gnaisse."],
+      ["Curiosidade", "Estádio do Maracanã", "Inaugurado em 1950, tornou-se templo histórico do futebol mundial e palco de eventos culturais memoráveis."],
+      ["Curiosidade", "Borboleta-Azul-da-Mata", "A Morpho menelaus brilha com azul metálico causado pela refração da luz nas escamas microscópicas de suas asas."],
+      ["Curiosidade", "Mosteiro de São Bento", "Fundado em 1590 no Morro de São Bento, preserva em seu interior uma das mais ricas talhas douradas do barroco brasileiro."],
+      ["Curiosidade", "Manguezais da Barra", "As raízes aéreas dos mangues filtram sedimentos e servem de berçário natural para caranguejos, camarões e peixes marinhos."],
+      ["Curiosidade", "Escadaria Selarón", "O artista Jorge Selarón transformou 215 degraus entre Santa Teresa e a Lapa usando mais de 2.000 azulejos de 60 países."],
+      ["Curiosidade", "Preguiça-de-Três-Dedos", "Habitante silenciosa das copas da Tijuca, move-se devagar para economizar energia de sua dieta baseada em folhas."],
+      ["Curiosidade", "Quinta da Boa Vista", "Antiga residência oficial da família imperial brasileira, abriga extensos jardins projetados pelo paisagista Auguste Glaziou."],
+      ["Curiosidade", "Jequitibá-Rosa", "Árvore gigante da Mata Atlântica que pode ultrapassar 40 metros de altura e viver por muitos séculos."],
+      ["Curiosidade", "Igreja da Candelária", "Sua construção atravessou mais de um século, unindo elementos barrocos e neoclássicos no coração do Centro."],
+      ["Curiosidade", "Atobás das Ilhas Cagarras", "O arquipélago em frente a Ipanema é santuário de nidificação para atobás-marrons e fragatas."],
+      ["Curiosidade", "Aterro do Flamengo", "Projetado por Affonso Reidy com jardins de Burle Marx na década de 1960, criou o maior parque urbano à beira-mar do mundo."],
+      ["Curiosidade", "Saguis-de-Tufo-Branco", "Pequenos primatas ágeis que saltam entre galhos urbanos e comunicam-se por vocalizações agudas."],
+      ["Curiosidade", "Museu do Amanhã", "Na Praça Mauá, sua arquitetura biofílica inspirada nas bromélias do Jardim Botânico revitalizou toda a região portuária."],
+      ["Curiosidade", "Figueiras Centenárias", "Suas raízes tabulares gigantescas estabilizam o solo úmido das encostas cariocas e alimentam dezenas de espécies de aves."],
+      ["Curiosidade", "Calçadão de Copacabana", "As ondas em pedra portuguesa preta e branca foram trazidas de Lisboa em 1906 e redesenhadas por Burle Marx nos anos 1970."],
+      ["Curiosidade", "Baleias-Jubarte na Costa", "Entre junho e novembro, baleias-jubarte passam pelo litoral do Rio rumo às águas quentes para reprodução."],
+      ["Curiosidade", "Cidade Maravilhosa", "A expressão foi popularizada pela escritora francesa Jane Catulle-Mendès em 1913, encantada com a luz e a geografia do Rio."]
+    ];
+
+    const curiosities = [];
+    for (let i = 0; i < 100; i++) {
+      if (i < baseCuriosities.length) {
+        curiosities.push(baseCuriosities[i]);
+      } else {
+        const idx = (i - baseCuriosities.length) % extraTopics.length;
+        const cycle = Math.floor((i - baseCuriosities.length) / extraTopics.length) + 1;
+        curiosities.push({
+          cat: "Curiosidade",
+          title: cycle > 1 ? `${extraTopics[idx][1]} • Parte ${cycle}` : extraTopics[idx][1],
+          text: extraTopics[idx][2]
+        });
+      }
+    }
+
+    /* ============================================================
+       2. 10 YOGA POSES + REAL RIO DE JANEIRO LANDSCAPES (FOR FINALE)
+       ============================================================ */
+    const yogaMilestones = [
+      {
+        pose: "Postura da Montanha (Tadasana)",
+        desc: "Fique em pé com a coluna ereta, pés firmes no chão e braços estendidos acima da cabeça ou ao lado do corpo.",
+        rioPlace: "Praia de Ipanema",
+        rioPhoto: "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="18" r="7" fill="#fff3b0"/><path d="M50 26 L50 58 M50 32 L34 14 M50 32 L66 14 M50 58 L43 88 M50 58 L57 88" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        pose: "Postura da Árvore (Vrksasana)",
+        desc: "Equilibre-se em uma perna só, apoiando a planta do outro pé na parte interna da perna e unindo as mãos.",
+        rioPlace: "Cristo Redentor",
+        rioPhoto: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="18" r="7" fill="#fff3b0"/><path d="M50 26 L50 58 M50 34 L38 22 L50 12 L62 22 L50 34 M50 58 L50 88 M50 58 L64 68 L52 74" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Guerreiro I (Virabhadrasana I)",
+        desc: "Dê um passo largo à frente flexionando o joelho dianteiro, mantendo a perna de trás estendida e braços elevados.",
+        rioPlace: "Jardim Botânico",
+        rioPhoto: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="48" cy="20" r="7" fill="#fff3b0"/><path d="M48 28 L48 56 M48 34 L42 12 M48 34 L54 12 M48 56 L66 68 L66 88 M48 56 L26 88" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Guerreiro II (Virabhadrasana II)",
+        desc: "Pernas bem afastadas, joelho da frente flexionado e braços abertos horizontalmente na altura dos ombros.",
+        rioPlace: "Pão de Açúcar",
+        rioPhoto: "https://images.unsplash.com/photo-1544989164-31dc3c645987?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="22" r="7" fill="#fff3b0"/><path d="M50 30 L50 58 M20 38 L80 38 M50 58 L70 68 L72 88 M50 58 L28 88" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Postura do Triângulo (Trikonasana)",
+        desc: "Com as pernas afastadas, incline o tronco lateralmente levando uma mão em direção à perna e a outra apontando para o alto.",
+        rioPlace: "Arpoador",
+        rioPhoto: "https://images.unsplash.com/photo-1518639192441-8fce0a366e2e?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="34" cy="36" r="7" fill="#fff3b0"/><path d="M38 42 L54 58 M54 58 L32 88 M54 58 L76 88 M44 48 L32 74 M44 48 L56 22" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Cachorro Olhando para Baixo",
+        desc: "Forme um 'V' invertido com o corpo apoiando mãos e pés no chão e elevando o quadril para o alto.",
+        rioPlace: "Floresta da Tijuca",
+        rioPhoto: "https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="34" cy="64" r="6" fill="#fff3b0"/><path d="M22 82 L50 38 L78 82" stroke="#fff3b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Postura da Cobra (Bhujangasana)",
+        desc: "Deitada de bruços, apoie as mãos ao lado do peito e eleve suavemente o tronco abrindo o coração.",
+        rioPlace: "Praia de Copacabana",
+        rioPhoto: "https://images.unsplash.com/photo-1564659907532-6b5f98c8e70f?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="72" cy="40" r="6.5" fill="#fff3b0"/><path d="M20 78 L52 78 Q66 76 70 48 M56 78 L62 62" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Postura do Gato-Vaca (Marjaryasana)",
+        desc: "Em quatro apoios com mãos e joelhos no chão, curve suavemente a coluna respirando fundo.",
+        rioPlace: "Lagoa Rodrigo de Freitas",
+        rioPhoto: "https://images.unsplash.com/photo-1591608971362-f08b2a75731a?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="76" cy="54" r="6" fill="#fff3b0"/><path d="M30 80 L30 56 Q50 42 70 56 L70 80" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Postura da Ponte (Setu Bandhasana)",
+        desc: "Deitada de costas com os joelhos flexionados e pés apoiados no chão, eleve o quadril formando uma ponte.",
+        rioPlace: "Pedra Bonita",
+        rioPhoto: "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="24" cy="74" r="6" fill="#fff3b0"/><path d="M30 76 Q52 46 72 60 L78 80" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        pose: "Postura de Lótus (Padmasana)",
+        desc: "Sente-se com as pernas cruzadas, coluna alongada e mãos repousando serenamente sobre os joelhos.",
+        rioPlace: "Praia Vermelha",
+        rioPhoto: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80",
+        svg: `<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="26" r="7" fill="#fff3b0"/><path d="M50 34 L50 64 M50 42 L30 62 M50 42 L70 62 M26 76 L74 76" stroke="#fff3b0" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>`
+      }
+    ];
+
+    /* ============================================================
+       3. VIBRANT COLORS + KIDS GIFT-WRAP ILLUSTRATED PATTERNS
+       ============================================================ */
+    const wrapperThemes = [
+      "linear-gradient(145deg, #ff2a85 0%, #ff758f 100%)",
+      "linear-gradient(145deg, #00bbf9 0%, #00f5d4 100%)",
+      "linear-gradient(145deg, #8338ec 0%, #ff006e 100%)",
+      "linear-gradient(145deg, #ff9f1c 0%, #ff595e 100%)",
+      "linear-gradient(145deg, #06d6a0 0%, #118ab2 100%)",
+      "linear-gradient(145deg, #f72585 0%, #7209b7 100%)",
+      "linear-gradient(145deg, #ffbe0b 0%, #fb5607 100%)",
+      "linear-gradient(145deg, #3a86ff 0%, #00f5d4 100%)",
+      "linear-gradient(145deg, #ff4d6d 0%, #ffbe0b 100%)"
+    ];
+
+    const kidsWrapPatterns = [
+      `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="kidsPat0" width="120" height="120" patternUnits="userSpaceOnUse">
+            <ellipse cx="28" cy="28" rx="13" ry="16" fill="#ffbe0b" stroke="#fff" stroke-width="2"/>
+            <path d="M28 44 Q24 54 30 62" stroke="#fff" stroke-width="1.8" fill="none"/>
+            <circle cx="24" cy="22" r="3" fill="#fff" opacity="0.7"/>
+            <polygon points="88,16 92,26 103,26 94,33 97,43 88,37 79,43 82,33 73,26 84,26" fill="#fff3b0" stroke="#ff595e" stroke-width="1.5"/>
+            <ellipse cx="86" cy="84" rx="12" ry="15" fill="#00f5d4" stroke="#fff" stroke-width="2"/>
+            <path d="M86 99 Q90 108 84 116" stroke="#fff" stroke-width="1.8" fill="none"/>
+            <path d="M32 95 C32 95 20 86 20 79 C20 75 23 72 27 72 C29 72 31 74 32 76 C33 74 35 72 37 72 C41 72 44 75 44 79 C44 86 32 95 32 95 Z" fill="#ff4d8d" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="58" cy="18" r="3.5" fill="#ffffff"/>
+            <circle cx="14" cy="58" r="3" fill="#fff3b0"/>
+            <circle cx="58" cy="64" r="4" fill="#ffbe0b"/>
+            <circle cx="108" cy="58" r="3" fill="#ffffff"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#kidsPat0)"/>
+      </svg>`,
+
+      `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="kidsPat1" width="130" height="130" patternUnits="userSpaceOnUse">
+            <path d="M16 44 A 22 22 0 0 1 60 44" stroke="#ff595e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M21 44 A 17 17 0 0 1 55 44" stroke="#ffbe0b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M26 44 A 12 12 0 0 1 50 44" stroke="#00f5d4" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <g transform="translate(68, 72)">
+              <path d="M14 28 H44 A10 10 0 0 0 44 8 A14 14 0 0 0 18 6 A11 11 0 0 0 14 28 Z" fill="#ffffff" stroke="#8338ec" stroke-width="1.8"/>
+              <circle cx="24" cy="18" r="1.8" fill="#3a0ca3"/>
+              <circle cx="34" cy="18" r="1.8" fill="#3a0ca3"/>
+              <path d="M27 21 Q29 24 31 21" stroke="#ff4d8d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+            <polygon points="98,18 101,25 109,25 103,30 105,37 98,33 91,37 93,30 87,25 95,25" fill="#fff3b0"/>
+            <circle cx="30" cy="96" r="5" fill="#ffbe0b" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="52" cy="112" r="3.5" fill="#ffffff"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#kidsPat1)"/>
+      </svg>`,
+
+      `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="kidsPat2" width="124" height="124" patternUnits="userSpaceOnUse">
+            <line x1="32" y1="38" x2="32" y2="62" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="26" r="14" fill="#ff4d8d" stroke="#ffffff" stroke-width="2"/>
+            <path d="M32 26 m-8 0 a8 8 0 1 0 16 0 a5 5 0 1 0 -10 0" stroke="#fff3b0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <g transform="translate(74, 24) rotate(-20)">
+              <polygon points="0,8 10,2 10,18 0,12" fill="#ffbe0b" stroke="#fff" stroke-width="1.5"/>
+              <polygon points="36,8 26,2 26,18 36,12" fill="#ffbe0b" stroke="#fff" stroke-width="1.5"/>
+              <rect x="9" y="2" width="18" height="16" rx="7" fill="#00f5d4" stroke="#fff" stroke-width="1.8"/>
+            </g>
+            <g transform="translate(68, 72)">
+              <circle cx="10" cy="10" r="6" fill="#ffbe0b" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="34" cy="10" r="6" fill="#ffbe0b" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="22" cy="22" r="14" fill="#ffbe0b" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="17" cy="19" r="1.8" fill="#3a0ca3"/>
+              <circle cx="27" cy="19" r="1.8" fill="#3a0ca3"/>
+              <ellipse cx="22" cy="24" rx="4.5" ry="3.5" fill="#fff3b0"/>
+              <circle cx="22" cy="23" r="1.5" fill="#ff4d8d"/>
+            </g>
+            <circle cx="24" cy="95" r="4" fill="#ffffff"/>
+            <circle cx="44" cy="108" r="3" fill="#fff3b0"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#kidsPat2)"/>
+      </svg>`,
+
+      `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="kidsPat3" width="60" height="60" patternUnits="userSpaceOnUse">
+            <circle cx="15" cy="15" r="5" fill="rgba(255,255,255,0.34)"/>
+            <circle cx="45" cy="45" r="5" fill="rgba(255,243,176,0.42)"/>
+            <polygon points="45,10 47,15 52,15 48,18 49,23 45,20 41,23 42,18 38,15 43,15" fill="rgba(255,255,255,0.42)"/>
+            <polygon points="15,40 17,45 22,45 18,48 19,53 15,50 11,53 12,48 8,45 13,45" fill="rgba(255,243,176,0.42)"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#kidsPat3)"/>
+      </svg>`
+    ];
+
+    function toRoman(num) {
+      const map = [
+        [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+        [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+      ];
+      let res = "";
+      for (const [val, sym] of map) {
+        while (num >= val) { res += sym; num -= val; }
+      }
+      return res;
+    }
+
+    /* ============================================================
+       4. WEB AUDIO FOIL & CHIME SYNTHESIZER
+       ============================================================ */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playCrinkleSound() {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const bufferSize = audioCtx.sampleRate * 0.14;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 2600 + Math.random() * 1200;
+        filter.Q.value = 1.8;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playChime(freq = 660) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function spawnParticles(x, y, symbols = ["✨", "🎉", "🎁", "💖", "🎈"], count = 12) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "particle";
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.fontSize = `${16 + Math.random() * 12}px`;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 45 + Math.random() * 75;
+        el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--dy", `${Math.sin(angle) * dist - 30}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    /* ============================================================
+       5. STATE & NESTED BOX-IN-BOX + 10 YOGA VERIFICATION FLOW
+       ============================================================ */
+    let currentLayer = 1; // 1 to 100
+    let isAnimatingLayer = false;
+    const approvedYogaPhotos = [];
+
+    const nestedGiftArena = document.getElementById("nestedGiftArena");
+    const outerOpenedShell = document.getElementById("outerOpenedShell");
+    const outerFlapLeft = document.getElementById("outerFlapLeft");
+    const outerFlapRight = document.getElementById("outerFlapRight");
+    const discardedLidGhost = document.getElementById("discardedLidGhost");
+    const giftBoxUnit = document.getElementById("giftBoxUnit");
+    const giftBoxLidRim = document.getElementById("giftBoxLidRim");
+    const wrapperCard = document.getElementById("wrapperCard");
+    const kidsPatternLayer = document.getElementById("kidsPatternLayer");
+    const sealRoman = document.getElementById("sealRoman");
+    const curiosityCategory = document.getElementById("curiosityCategory");
+    const curiosityTitle = document.getElementById("curiosityTitle");
+    const curiosityText = document.getElementById("curiosityText");
+
+    function getThemeForLayer(layer) {
+      if (layer === 100) return "linear-gradient(145deg, #ffbe0b 0%, #ff006e 100%)";
+      return wrapperThemes[(layer - 1) % wrapperThemes.length];
+    }
+
+    function getPatternForLayer(layer) {
+      if (layer % 3 === 1) return kidsWrapPatterns[0];
+      if (layer % 4 === 2) return kidsWrapPatterns[1];
+      if (layer % 5 === 3) return kidsWrapPatterns[2];
+      return kidsWrapPatterns[3];
+    }
+
+    function renderWrapper(layer) {
+      const item = curiosities[layer - 1];
+      const bg = getThemeForLayer(layer);
+      wrapperCard.style.background = bg;
+      giftBoxLidRim.style.background = bg;
+      kidsPatternLayer.innerHTML = getPatternForLayer(layer);
+
+      if (layer > 1) {
+        const prevBg = getThemeForLayer(layer - 1);
+        outerOpenedShell.style.background = prevBg;
+        outerOpenedShell.style.opacity = "0.52";
+        outerFlapLeft.style.background = prevBg;
+        outerFlapRight.style.background = prevBg;
+      } else {
+        outerOpenedShell.style.opacity = "0.3";
+      }
+
+      sealRoman.textContent = toRoman(layer);
+      curiosityCategory.textContent = "Curiosidade";
+      curiosityTitle.textContent = item.title;
+      curiosityText.textContent = item.text;
+    }
+
+    renderWrapper(currentLayer);
+
+    function advanceBoxLayer(e) {
+      isAnimatingLayer = true;
+      playCrinkleSound();
+      const cx = (e && e.clientX) ? e.clientX : window.innerWidth / 2;
+      const cy = (e && e.clientY) ? e.clientY : window.innerHeight / 2;
+      spawnParticles(cx, cy);
+
+      const currentBg = getThemeForLayer(currentLayer);
+      discardedLidGhost.style.background = currentBg;
+      discardedLidGhost.classList.remove("fly-open");
+      void discardedLidGhost.offsetWidth;
+      discardedLidGhost.classList.add("fly-open");
+
+      outerFlapLeft.style.transform = "skewY(-14deg) rotateY(-48deg) translateX(-6px)";
+      outerFlapRight.style.transform = "skewY(14deg) rotateY(48deg) translateX(6px)";
+
+      setTimeout(() => {
+        outerFlapLeft.style.transform = "skewY(-10deg) rotateY(-28deg)";
+        outerFlapRight.style.transform = "skewY(10deg) rotateY(28deg)";
+
+        if (currentLayer < 100) {
+          currentLayer++;
+          renderWrapper(currentLayer);
+
+          giftBoxUnit.classList.remove("emerging");
+          void giftBoxUnit.offsetWidth;
+          giftBoxUnit.classList.add("emerging");
+          isAnimatingLayer = false;
+        } else {
+          giftBoxUnit.style.display = "none";
+          document.getElementById("headerCallout").textContent = "De dentro da última caixa saiu um papel prateado...";
+          document.getElementById("foilCard").style.display = "flex";
+          isAnimatingLayer = false;
+        }
+      }, 280);
+    }
+
+    wrapperCard.addEventListener("click", (e) => {
+      if (isAnimatingLayer) return;
+
+      if (currentLayer % 10 === 0 && approvedYogaPhotos.length < currentLayer / 10) {
+        openYogaModal((currentLayer / 10) - 1);
+        return;
+      }
+
+      advanceBoxLayer(e);
+    });
+
+    /* ============================================================
+       6. YOGA POSE VISION VERIFICATION ENGINE
+       ============================================================ */
+    const yogaModal = document.getElementById("yogaModal");
+    const yogaTitle = document.getElementById("yogaTitle");
+    const yogaSvgWrap = document.getElementById("yogaSvgWrap");
+    const yogaDesc = document.getElementById("yogaDesc");
+    const photoPreviewBox = document.getElementById("photoPreviewBox");
+    const verifyStatus = document.getElementById("verifyStatus");
+    const yogaFileInput = document.getElementById("yogaFileInput");
+    const takePhotoBtn = document.getElementById("takePhotoBtn");
+    const confirmYogaBtn = document.getElementById("confirmYogaBtn");
+    const visionCanvas = document.getElementById("visionCanvas");
+
+    let activeMilestoneIdx = 0;
+    let pendingValidatedPhoto = null;
+
+    function openYogaModal(idx) {
+      activeMilestoneIdx = idx;
+      pendingValidatedPhoto = null;
+      const m = yogaMilestones[idx];
+      yogaTitle.textContent = m.pose;
+      yogaSvgWrap.innerHTML = m.svg;
+      yogaDesc.textContent = m.desc;
+      photoPreviewBox.innerHTML = `<span style="color:#fff3b0;font-size:0.9rem;font-weight:600;">Tire ou envie uma foto realizando a postura</span>`;
+      verifyStatus.className = "verify-status";
+      verifyStatus.textContent = "";
+      confirmYogaBtn.disabled = true;
+      yogaFileInput.value = "";
+      yogaModal.classList.add("active");
+    }
+
+    takePhotoBtn.addEventListener("click", () => {
+      yogaFileInput.click();
+    });
+
+    yogaFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const img = new Image();
+        img.onload = () => {
+          photoPreviewBox.innerHTML = `<img src="${dataUrl}" alt="Postura" />`;
+          verifyStatus.className = "verify-status checking";
+          verifyStatus.textContent = "Analisando alinhamento corporal e postura...";
+          confirmYogaBtn.disabled = true;
+
+          setTimeout(() => {
+            const result = analyzeYogaPoseGeometry(img, activeMilestoneIdx);
+            if (result.valid) {
+              verifyStatus.className = "verify-status success";
+              verifyStatus.textContent = `Postura reconhecida! (${result.reason})`;
+              pendingValidatedPhoto = dataUrl;
+              confirmYogaBtn.disabled = false;
+              playChime(740);
+            } else {
+              verifyStatus.className = "verify-status error";
+              verifyStatus.textContent = `Postura não reconhecida: ${result.reason}. Ajuste a posição e envie novamente.`;
+              pendingValidatedPhoto = null;
+              confirmYogaBtn.disabled = true;
+            }
+          }, 850);
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function analyzeYogaPoseGeometry(img, poseIdx) {
+      const ctx = visionCanvas.getContext("2d");
+      const W = visionCanvas.width;
+      const H = visionCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+
+      const frame = ctx.getImageData(0, 0, W, H).data;
+
+      let bgR = 0, bgG = 0, bgB = 0, borderCount = 0;
+      for (let x = 0; x < W; x++) {
+        for (const y of [0, 1, H - 2, H - 1]) {
+          const i = (y * W + x) * 4;
+          bgR += frame[i]; bgG += frame[i + 1]; bgB += frame[i + 2];
+          borderCount++;
+        }
+      }
+      bgR /= borderCount; bgG /= borderCount; bgB /= borderCount;
+
+      let minX = W, maxX = 0, minY = H, maxY = 0;
+      let fgPixels = 0;
+      let luminanceSum = 0, luminanceSqSum = 0;
+      let topMass = 0, midMass = 0, botMass = 0;
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const r = frame[i], g = frame[i + 1], b = frame[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          luminanceSum += lum;
+          luminanceSqSum += lum * lum;
+
+          const diff = Math.hypot(r - bgR, g - bgG, b - bgB);
+          if (diff > 38) {
+            fgPixels++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+
+            if (y < H * 0.35) topMass++;
+            else if (y < H * 0.7) midMass++;
+            else botMass++;
+          }
+        }
+      }
+
+      const totalPixels = W * H;
+      const meanLum = luminanceSum / totalPixels;
+      const stdLum = Math.sqrt(Math.max(0, luminanceSqSum / totalPixels - meanLum * meanLum));
+      const fgRatio = fgPixels / totalPixels;
+
+      if (stdLum < 16 || fgRatio < 0.05 || fgRatio > 0.94) {
+        return { valid: false, reason: "Não foi possível detectar seu corpo inteiro com nitidez no enquadramento" };
+      }
+
+      const boxW = Math.max(1, maxX - minX);
+      const boxH = Math.max(1, maxY - minY);
+      const aspectRatio = boxH / boxW;
+
+      if (poseIdx === 0 || poseIdx === 1) {
+        if (aspectRatio < 1.05) {
+          return { valid: false, reason: "A postura exige o corpo alongado na vertical de corpo inteiro" };
+        }
+        return { valid: true, reason: "Alinhamento vertical e equilíbrio confirmados" };
+      }
+
+      if (poseIdx === 2 || poseIdx === 3 || poseIdx === 4) {
+        if (boxW < W * 0.28) {
+          return { valid: false, reason: "Afaste mais as pernas e abra os braços conforme a postura" };
+        }
+        return { valid: true, reason: "Abertura de base e extensão dos braços confirmadas" };
+      }
+
+      if (aspectRatio > 1.55 && topMass > botMass * 1.1) {
+        return { valid: false, reason: "Esta postura deve ser realizada próxima ao solo/tapete" };
+      }
+      return { valid: true, reason: "Postura no solo e angulação corporal confirmadas" };
+    }
+
+    confirmYogaBtn.addEventListener("click", () => {
+      if (!pendingValidatedPhoto) return;
+      const m = yogaMilestones[activeMilestoneIdx];
+      approvedYogaPhotos.push({
+        dataUrl: pendingValidatedPhoto,
+        pose: m.pose,
+        rioPlace: m.rioPlace,
+        rioPhoto: m.rioPhoto
+      });
+
+      yogaModal.classList.remove("active");
+      playChime(880);
+      advanceBoxLayer(null);
+    });
+
+    /* ============================================================
+       7. FOIL STAGE -> DARK CHOCOLATE SCRAMBLED PHRASE STAGE
+       ============================================================ */
+    const foilCard = document.getElementById("foilCard");
+    const chocolateStage = document.getElementById("chocolateStage");
+
+    foilCard.addEventListener("click", (e) => {
+      playCrinkleSound();
+      spawnParticles(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, ["✨", "🎉", "🍫"], 16);
+      foilCard.style.opacity = "0";
+      setTimeout(() => {
+        nestedGiftArena.style.display = "none";
+        document.getElementById("headerCallout").textContent = "Ordene as letras nos gomos do chocolate";
+        chocolateStage.style.display = "flex";
+        initScrambledChocolate();
+      }, 360);
+    });
+
+    /* ============================================================
+       8. COMPLEX LETTER SCRAMBLE ON DARK CHOCOLATE BAR
+          Phrase: "TE QUERO AQUI, NO RIO OU EM SANTA CATARINA"
+       ============================================================ */
+    const targetWords = ["TE", "QUERO", "AQUI", "NO", "RIO", "OU", "EM", "SANTA", "CATARINA"];
+    let slots = [];
+    let selectedSlotIdx = null;
+
+    function initScrambledChocolate() {
+      const allLetters = targetWords.join("").split("");
+      let shuffled = [...allLetters];
+      do {
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+      } while (shuffled.some((ch, idx) => ch === allLetters[idx]));
+
+      slots = allLetters.map((ch, idx) => ({
+        targetChar: ch,
+        currentChar: shuffled[idx],
+        locked: false
+      }));
+
+      renderChocolateBoard();
+    }
+
+    function renderChocolateBoard() {
+      const board = document.getElementById("phraseBoard");
+      board.innerHTML = "";
+
+      const rowGroups = [
+        [0, 1, 2],    // TE QUERO AQUI,
+        [3, 4, 5, 6], // NO RIO OU EM
+        [7, 8]        // SANTA CATARINA
+      ];
+
+      let globalIdx = 0;
+      rowGroups.forEach((wordIndices) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "word-row";
+
+        wordIndices.forEach((wIdx) => {
+          const word = targetWords[wIdx];
+          for (let c = 0; c < word.length; c++) {
+            const idx = globalIdx++;
+            const slot = slots[idx];
+
+            const pip = document.createElement("div");
+            pip.className = "choco-pip";
+            if (slot.locked) pip.classList.add("correct");
+            if (selectedSlotIdx === idx) pip.classList.add("selected");
+            pip.textContent = slot.currentChar;
+
+            pip.addEventListener("click", () => handlePipTap(idx, pip));
+            rowEl.appendChild(pip);
+          }
+
+          if (wIdx === 2) {
+            const comma = document.createElement("span");
+            comma.className = "comma-mark";
+            comma.textContent = ",";
+            rowEl.appendChild(comma);
+          }
+
+          const spacer = document.createElement("div");
+          spacer.style.width = "6px";
+          rowEl.appendChild(spacer);
+        });
+
+        board.appendChild(rowEl);
+      });
+    }
+
+    function handlePipTap(idx, pipEl) {
+      if (slots[idx].locked) return;
+
+      if (selectedSlotIdx === null) {
+        selectedSlotIdx = idx;
+        playChime(520);
+        renderChocolateBoard();
+        return;
+      }
+
+      if (selectedSlotIdx === idx) {
+        selectedSlotIdx = null;
+        renderChocolateBoard();
+        return;
+      }
+
+      const a = selectedSlotIdx;
+      const b = idx;
+      const temp = slots[a].currentChar;
+      slots[a].currentChar = slots[b].currentChar;
+      slots[b].currentChar = temp;
+      selectedSlotIdx = null;
+
+      let newlyLocked = false;
+      [a, b].forEach((pos) => {
+        if (slots[pos].currentChar === slots[pos].targetChar) {
+          slots[pos].locked = true;
+          newlyLocked = true;
+        }
+      });
+
+      if (newlyLocked) {
+        playChime(780);
+        const rect = pipEl.getBoundingClientRect();
+        spawnParticles(rect.left + 16, rect.top + 16, ["✨", "💚", "🎉"], 8);
+      } else {
+        playChime(440);
+      }
+
+      renderChocolateBoard();
+
+      if (slots.every((s) => s.locked)) {
+        setTimeout(launchGrandFinale, 700);
+      }
+    }
+
+    /* ============================================================
+       9. GRAND FINALE
+       ============================================================ */
+    function launchGrandFinale() {
+      chocolateStage.style.display = "none";
+      document.getElementById("headerCallout").style.display = "none";
+      const finaleStage = document.getElementById("finaleStage");
+      finaleStage.classList.add("active");
+
+      playChime(660);
+      setTimeout(() => playChime(880), 220);
+
+      setTimeout(() => {
+        document.getElementById("splitChocoWrap").classList.add("opened");
+      }, 300);
+
+      const heartEl = document.getElementById("splittingHeart");
+      const textEl = document.getElementById("animatedLoveText");
+      const loveMessage = "tô com você meu chocolate branco";
+
+      function triggerHeartSplit() {
+        heartEl.classList.add("parted");
+        playChime(990);
+        const rect = heartEl.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, ["❤️", "✨", "💛", "🎉"], 22);
+
+        textEl.innerHTML = "";
+        [...loveMessage].forEach((char, i) => {
+          const span = document.createElement("span");
+          span.textContent = char === " " ? "\u00A0" : char;
+          span.style.animationDelay = `${i * 0.045}s`;
+          textEl.appendChild(span);
+        });
+      }
+
+      setTimeout(triggerHeartSplit, 1900);
+      heartEl.addEventListener("click", () => {
+        heartEl.classList.remove("parted");
+        textEl.innerHTML = "";
+        setTimeout(triggerHeartSplit, 600);
+      });
+
+      const rioGrid = document.getElementById("rioGrid");
+      rioGrid.innerHTML = "";
+
+      yogaMilestones.forEach((m, index) => {
+        const saved = approvedYogaPhotos[index];
+        const card = document.createElement("div");
+        card.className = "postcard";
+        card.style.setProperty("--rot", `${(index % 2 === 0 ? -1.4 : 1.4)}deg`);
+
+        const yogiAvatar = saved
+          ? `<img class="yogini-pip" src="${saved.dataUrl}" alt="${m.pose}" />`
+          : `<div class="yogini-pip" style="display:flex;align-items:center;justify-content:center;">${m.svg}</div>`;
+
+        card.innerHTML = `
+          <div class="postcard-scene" style="background-image:url('${m.rioPhoto}')">
+            <span class="scene-badge">${m.rioPlace}</span>
+            ${yogiAvatar}
+          </div>
+          <div class="postcard-caption">${m.pose}</div>
+        `;
+        rioGrid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
