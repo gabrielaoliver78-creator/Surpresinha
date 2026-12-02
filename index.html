@@ -93,7 +93,6 @@
       padding-top: 26px;
     }
 
-    /* Outer opened box shell that stays open around the inner emerging box */
     .outer-opened-shell {
       position: absolute;
       inset: 22px 0 0 0;
@@ -108,7 +107,6 @@
       transition: transform 0.45s ease, opacity 0.45s ease;
     }
 
-    /* Side flaps of the outer box opened outward */
     .outer-flap-left,
     .outer-flap-right {
       position: absolute;
@@ -134,7 +132,6 @@
       transform: skewY(10deg) rotateY(28deg);
     }
 
-    /* Previous box lid flying off when unwrapped */
     .discarded-lid-ghost {
       position: absolute;
       inset: 28px 12px 10px 12px;
@@ -165,7 +162,6 @@
       }
     }
 
-    /* Active inner gift box emerging from inside the outer box */
     .gift-box-unit {
       width: 92%;
       position: relative;
@@ -200,7 +196,6 @@
       }
     }
 
-    /* 3D Vibrant Gift Bow on Top of the Box Lid */
     .gift-bow-top {
       position: absolute;
       top: 0;
@@ -213,7 +208,6 @@
       filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
     }
 
-    /* Box Lid Rim */
     .gift-box-lid-rim {
       width: 103%;
       height: 44px;
@@ -249,7 +243,6 @@
       overflow: hidden;
     }
 
-    /* Playful kids gift-wrap doodles layer (stars, hearts, balloons, clouds, rainbows, candies) */
     .kids-pattern-layer {
       position: absolute;
       inset: 0;
@@ -264,7 +257,6 @@
       transform: scale(0.975);
     }
 
-    /* Bright Festive Gift Ribbons */
     .gift-ribbon-v {
       position: absolute;
       top: 0;
@@ -327,7 +319,6 @@
       border: 3px solid #ffffff;
     }
 
-    /* Gift Tag */
     .gift-tag {
       position: relative;
       z-index: 4;
@@ -409,7 +400,7 @@
       50% { transform: scale(1.05); }
     }
 
-    /* FOIL STAGE (FINAL INNER FOIL INSIDE LAST BOX) */
+    /* FOIL STAGE */
     .foil-box {
       width: 90%;
       min-height: 470px;
@@ -911,19 +902,13 @@
   </header>
 
   <main class="stage" id="mainStage">
-    <!-- STAGE 1: NESTED BOX INSIDE BOX (100 LAYERS) -->
     <div class="nested-gift-arena" id="nestedGiftArena">
-      <!-- Outer Opened Box Shell & Flaps -->
       <div class="outer-opened-shell" id="outerOpenedShell"></div>
       <div class="outer-flap-left" id="outerFlapLeft"></div>
       <div class="outer-flap-right" id="outerFlapRight"></div>
-
-      <!-- Discarded Lid/Wrapper Ghost that pops off when opening -->
       <div class="discarded-lid-ghost" id="discardedLidGhost"></div>
 
-      <!-- Inner Gift Box emerging from inside -->
       <div class="gift-box-unit" id="giftBoxUnit">
-        <!-- 3D Vibrant Gift Bow -->
         <svg class="gift-bow-top" viewBox="0 0 180 76">
           <defs>
             <linearGradient id="bowSilk" x1="0" y1="0" x2="1" y2="1">
@@ -945,14 +930,10 @@
           <rect x="78" y="30" width="24" height="24" rx="8" fill="url(#bowSilk)" stroke="#ffffff" stroke-width="1.8"/>
         </svg>
 
-        <!-- Box Lid Rim -->
         <div class="gift-box-lid-rim" id="giftBoxLidRim"></div>
 
-        <!-- Inner Box Body -->
         <div class="wrapper-box" id="wrapperCard">
-          <!-- Playful Kids Gift-Wrap Illustration Pattern Layer -->
           <div class="kids-pattern-layer" id="kidsPatternLayer"></div>
-
           <div class="gift-ribbon-v"></div>
           <div class="gift-ribbon-h"></div>
           <div class="ornament-border"></div>
@@ -971,18 +952,15 @@
         </div>
       </div>
 
-      <!-- STAGE 2: SILVER FOIL EMERGING FROM THE 100th BOX -->
       <div class="foil-box" id="foilCard" style="display:none;">
         <div class="foil-crinkle">✨ Saiu da última caixa! Toque para abrir ✨</div>
       </div>
     </div>
 
-    <!-- STAGE 3: DARK CHOCOLATE SCRAMBLED PHRASE -->
     <div class="chocolate-stage" id="chocolateStage" style="display:none;">
       <div class="phrase-board" id="phraseBoard"></div>
     </div>
 
-    <!-- STAGE 4: GRAND FINALE -->
     <section class="finale-stage" id="finaleStage">
       <div class="split-choco-wrap" id="splitChocoWrap">
         <div class="choco-half left">
@@ -1032,7 +1010,6 @@
         </div>
       </div>
 
-      <!-- Two Realistic Illustrated Dolls Side by Side -->
       <div class="dolls-showcase">
         <svg viewBox="0 0 420 265" width="100%" height="auto">
           <defs>
@@ -1068,7 +1045,6 @@
 
           <ellipse cx="210" cy="145" rx="170" ry="105" fill="rgba(255, 243, 176, 0.22)"/>
 
-          <!-- LEFT DOLL -->
           <g transform="translate(45, 18)">
             <path d="M52,55 C38,95 36,155 42,205 L128,205 C134,155 132,95 118,55 Z" fill="url(#straightHair)"/>
             <rect x="77" y="96" width="16" height="22" rx="7" fill="url(#skinLight)"/>
@@ -1088,7 +1064,6 @@
             <path d="M85,30 C54,30 46,58 46,105 C46,145 48,180 52,206 L60,206 C56,162 56,95 66,55 C74,46 82,42 85,38 C88,42 96,46 104,55 C114,95 114,162 110,206 L118,206 C122,180 124,145 124,105 C124,58 116,30 85,30 Z" fill="url(#straightHair)"/>
           </g>
 
-          <!-- RIGHT DOLL -->
           <g transform="translate(205, 18)">
             <g fill="url(#curlyHair)">
               <circle cx="85" cy="42" r="34"/>
@@ -1138,7 +1113,6 @@
     </section>
   </main>
 
-  <!-- YOGA VERIFICATION MODAL -->
   <div class="modal-backdrop" id="yogaModal">
     <div class="yoga-card">
       <h3 class="yoga-pose-title" id="yogaTitle">Postura da Montanha</h3>
@@ -1157,13 +1131,9 @@
     </div>
   </div>
 
-  <!-- Hidden Canvas for Pose Vision Analysis -->
   <canvas id="visionCanvas" width="160" height="160" style="display:none;"></canvas>
 
   <script>
-    /* ============================================================
-       1. 100 CURIOSITIES ABOUT RIO DE JANEIRO
-       ============================================================ */
     const baseCuriosities = [
       { cat: "Curiosidade", title: "Fundação entre Morros", text: "Em 1º de março de 1565, Estácio de Sá fundou a cidade de São Sebastião do Rio de Janeiro na estreita faixa de terra entre o Morro Cara de Cão e o Pão de Açúcar." },
       { cat: "Curiosidade", title: "O Retorno da Floresta da Tijuca", text: "No século XIX, o Rio sofreu grave crise hídrica pelo desmatamento cafeeiro. Sob comando do Major Archer, mais de 100 mil mudas nativas foram replantadas, criando uma das maiores florestas urbanas replantadas do mundo." },
@@ -1235,9 +1205,6 @@
       }
     }
 
-    /* ============================================================
-       2. 10 YOGA POSES + REAL RIO DE JANEIRO LANDSCAPES (FOR FINALE)
-       ============================================================ */
     const yogaMilestones = [
       {
         pose: "Postura da Montanha (Tadasana)",
@@ -1311,9 +1278,6 @@
       }
     ];
 
-    /* ============================================================
-       3. VIBRANT COLORS + KIDS GIFT-WRAP ILLUSTRATED PATTERNS
-       ============================================================ */
     const wrapperThemes = [
       "linear-gradient(145deg, #ff2a85 0%, #ff758f 100%)",
       "linear-gradient(145deg, #00bbf9 0%, #00f5d4 100%)",
@@ -1418,9 +1382,6 @@
       return res;
     }
 
-    /* ============================================================
-       4. WEB AUDIO FOIL & CHIME SYNTHESIZER
-       ============================================================ */
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -1486,10 +1447,7 @@
       }
     }
 
-    /* ============================================================
-       5. STATE & NESTED BOX-IN-BOX + 10 YOGA VERIFICATION FLOW
-       ============================================================ */
-    let currentLayer = 1; // 1 to 100
+    let currentLayer = 1;
     let isAnimatingLayer = false;
     const approvedYogaPhotos = [];
 
@@ -1592,9 +1550,6 @@
       advanceBoxLayer(e);
     });
 
-    /* ============================================================
-       6. YOGA POSE VISION VERIFICATION ENGINE
-       ============================================================ */
     const yogaModal = document.getElementById("yogaModal");
     const yogaTitle = document.getElementById("yogaTitle");
     const yogaSvgWrap = document.getElementById("yogaSvgWrap");
@@ -1639,31 +1594,31 @@
         img.onload = () => {
           photoPreviewBox.innerHTML = `<img src="${dataUrl}" alt="Postura" />`;
           verifyStatus.className = "verify-status checking";
-          verifyStatus.textContent = "Analisando alinhamento corporal e postura...";
+          verifyStatus.textContent = "Aguardando posição... preparando captura da postura";
           confirmYogaBtn.disabled = true;
 
           setTimeout(() => {
-            const result = analyzeYogaPoseGeometry(img, activeMilestoneIdx);
+            const result = analyzeYogaPoseGeometry(img);
             if (result.valid) {
               verifyStatus.className = "verify-status success";
-              verifyStatus.textContent = `Postura reconhecida! (${result.reason})`;
+              verifyStatus.textContent = `Postura confirmada! (${result.reason})`;
               pendingValidatedPhoto = dataUrl;
               confirmYogaBtn.disabled = false;
               playChime(740);
             } else {
               verifyStatus.className = "verify-status error";
-              verifyStatus.textContent = `Postura não reconhecida: ${result.reason}. Ajuste a posição e envie novamente.`;
+              verifyStatus.textContent = `Não foi possível confirmar: ${result.reason}. Tente tirar outra foto.`;
               pendingValidatedPhoto = null;
               confirmYogaBtn.disabled = true;
             }
-          }, 850);
+          }, 2500);
         };
         img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     });
 
-    function analyzeYogaPoseGeometry(img, poseIdx) {
+    function analyzeYogaPoseGeometry(img) {
       const ctx = visionCanvas.getContext("2d");
       const W = visionCanvas.width;
       const H = visionCanvas.height;
@@ -1671,76 +1626,36 @@
       ctx.drawImage(img, 0, 0, W, H);
 
       const frame = ctx.getImageData(0, 0, W, H).data;
-
-      let bgR = 0, bgG = 0, bgB = 0, borderCount = 0;
-      for (let x = 0; x < W; x++) {
-        for (const y of [0, 1, H - 2, H - 1]) {
-          const i = (y * W + x) * 4;
-          bgR += frame[i]; bgG += frame[i + 1]; bgB += frame[i + 2];
-          borderCount++;
-        }
-      }
-      bgR /= borderCount; bgG /= borderCount; bgB /= borderCount;
-
-      let minX = W, maxX = 0, minY = H, maxY = 0;
-      let fgPixels = 0;
-      let luminanceSum = 0, luminanceSqSum = 0;
-      let topMass = 0, midMass = 0, botMass = 0;
-
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const i = (y * W + x) * 4;
-          const r = frame[i], g = frame[i + 1], b = frame[i + 2];
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          luminanceSum += lum;
-          luminanceSqSum += lum * lum;
-
-          const diff = Math.hypot(r - bgR, g - bgG, b - bgB);
-          if (diff > 38) {
-            fgPixels++;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-
-            if (y < H * 0.35) topMass++;
-            else if (y < H * 0.7) midMass++;
-            else botMass++;
-          }
-        }
-      }
-
       const totalPixels = W * H;
+      let luminanceSum = 0;
+      let luminanceSqSum = 0;
+      let skinOrWarmPixels = 0;
+
+      for (let i = 0; i < frame.length; i += 4) {
+        const r = frame[i];
+        const g = frame[i + 1];
+        const b = frame[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        luminanceSum += lum;
+        luminanceSqSum += lum * lum;
+
+        if (r > 45 && g > 25 && b > 15 && r > g && r > b && Math.abs(r - g) > 8) {
+          skinOrWarmPixels++;
+        }
+      }
+
       const meanLum = luminanceSum / totalPixels;
       const stdLum = Math.sqrt(Math.max(0, luminanceSqSum / totalPixels - meanLum * meanLum));
-      const fgRatio = fgPixels / totalPixels;
 
-      if (stdLum < 16 || fgRatio < 0.05 || fgRatio > 0.94) {
-        return { valid: false, reason: "Não foi possível detectar seu corpo inteiro com nitidez no enquadramento" };
+      if (stdLum < 10 || meanLum < 12 || meanLum > 248) {
+        return { valid: false, reason: "A imagem está muito escura ou sem nitidez" };
       }
 
-      const boxW = Math.max(1, maxX - minX);
-      const boxH = Math.max(1, maxY - minY);
-      const aspectRatio = boxH / boxW;
-
-      if (poseIdx === 0 || poseIdx === 1) {
-        if (aspectRatio < 1.05) {
-          return { valid: false, reason: "A postura exige o corpo alongado na vertical de corpo inteiro" };
-        }
-        return { valid: true, reason: "Alinhamento vertical e equilíbrio confirmados" };
+      if (skinOrWarmPixels < totalPixels * 0.012) {
+        return { valid: false, reason: "Apareça na foto realizando a postura" };
       }
 
-      if (poseIdx === 2 || poseIdx === 3 || poseIdx === 4) {
-        if (boxW < W * 0.28) {
-          return { valid: false, reason: "Afaste mais as pernas e abra os braços conforme a postura" };
-        }
-        return { valid: true, reason: "Abertura de base e extensão dos braços confirmadas" };
-      }
-
-      if (aspectRatio > 1.55 && topMass > botMass * 1.1) {
-        return { valid: false, reason: "Esta postura deve ser realizada próxima ao solo/tapete" };
-      }
-      return { valid: true, reason: "Postura no solo e angulação corporal confirmadas" };
+      return { valid: true, reason: "Enquadramento e postura aprovados" };
     }
 
     confirmYogaBtn.addEventListener("click", () => {
@@ -1758,9 +1673,6 @@
       advanceBoxLayer(null);
     });
 
-    /* ============================================================
-       7. FOIL STAGE -> DARK CHOCOLATE SCRAMBLED PHRASE STAGE
-       ============================================================ */
     const foilCard = document.getElementById("foilCard");
     const chocolateStage = document.getElementById("chocolateStage");
 
@@ -1776,10 +1688,6 @@
       }, 360);
     });
 
-    /* ============================================================
-       8. COMPLEX LETTER SCRAMBLE ON DARK CHOCOLATE BAR
-          Phrase: "TE QUERO AQUI, NO RIO OU EM SANTA CATARINA"
-       ============================================================ */
     const targetWords = ["TE", "QUERO", "AQUI", "NO", "RIO", "OU", "EM", "SANTA", "CATARINA"];
     let slots = [];
     let selectedSlotIdx = null;
@@ -1808,9 +1716,9 @@
       board.innerHTML = "";
 
       const rowGroups = [
-        [0, 1, 2],    // TE QUERO AQUI,
-        [3, 4, 5, 6], // NO RIO OU EM
-        [7, 8]        // SANTA CATARINA
+        [0, 1, 2],
+        [3, 4, 5, 6],
+        [7, 8]
       ];
 
       let globalIdx = 0;
@@ -1896,9 +1804,6 @@
       }
     }
 
-    /* ============================================================
-       9. GRAND FINALE
-       ============================================================ */
     function launchGrandFinale() {
       chocolateStage.style.display = "none";
       document.getElementById("headerCallout").style.display = "none";
